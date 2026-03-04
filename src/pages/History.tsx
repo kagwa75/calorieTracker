@@ -1,19 +1,23 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { eachDayOfInterval, format, subDays } from "date-fns";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Calendar } from "@/components/ui/calendar";
-import { useMealsByDate } from "@/hooks/useMeals";
+import { useMealsByDate, useMealsByRange } from "@/hooks/useMeals";
 import { useDeleteMeal } from "@/hooks/useMeals";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function History() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const dateStr = format(selectedDate, "yyyy-MM-dd");
   const { data: meals, isLoading } = useMealsByDate(dateStr);
+  const trendStart = subDays(selectedDate, 13);
+  const trendStartStr = format(trendStart, "yyyy-MM-dd");
+  const { data: rangeMeals, isLoading: trendLoading } = useMealsByRange(trendStartStr, dateStr);
   const deleteMeal = useDeleteMeal();
   const { toast } = useToast();
 
@@ -21,6 +25,21 @@ export default function History() {
   const totalProtein = meals?.reduce((s, m) => s + (m.total_protein || 0), 0) ?? 0;
   const totalCarbs = meals?.reduce((s, m) => s + (m.total_carbs || 0), 0) ?? 0;
   const totalFat = meals?.reduce((s, m) => s + (m.total_fat || 0), 0) ?? 0;
+  const caloriesByDate = new Map<string, number>();
+
+  for (const meal of rangeMeals ?? []) {
+    const current = caloriesByDate.get(meal.date) ?? 0;
+    caloriesByDate.set(meal.date, current + (meal.total_calories || 0));
+  }
+
+  const trendData = eachDayOfInterval({ start: trendStart, end: selectedDate }).map((day) => {
+    const key = format(day, "yyyy-MM-dd");
+    return {
+      date: key,
+      label: format(day, "MMM d"),
+      calories: caloriesByDate.get(key) ?? 0,
+    };
+  });
 
   const handleDelete = async (id: string) => {
     try {
@@ -68,6 +87,46 @@ export default function History() {
             </div>
           </div>
         </div>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-semibold">14-Day Calorie Trend</h2>
+              <span className="text-xs text-muted-foreground">{format(trendStart, "MMM d")} - {format(selectedDate, "MMM d")}</span>
+            </div>
+            {trendLoading ? (
+              <Skeleton className="h-52 rounded-xl" />
+            ) : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={trendData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
+                    interval={1}
+                  />
+                  <YAxis
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "hsl(var(--muted) / 0.35)" }}
+                    contentStyle={{
+                      background: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "0.75rem",
+                    }}
+                    formatter={(value) => [`${value} kcal`, "Calories"]}
+                  />
+                  <Bar dataKey="calories" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
 
         {isLoading ? (
           <div className="space-y-3">

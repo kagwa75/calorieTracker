@@ -3,8 +3,9 @@ import { describe, beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import History from "@/pages/History";
 
-const { useMealsByDateMock, deleteMutateAsyncMock, toastMock } = vi.hoisted(() => ({
+const { useMealsByDateMock, useMealsByRangeMock, deleteMutateAsyncMock, toastMock } = vi.hoisted(() => ({
   useMealsByDateMock: vi.fn(),
+  useMealsByRangeMock: vi.fn(),
   deleteMutateAsyncMock: vi.fn(),
   toastMock: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock("@/components/ui/calendar", () => ({
 
 vi.mock("@/hooks/useMeals", () => ({
   useMealsByDate: useMealsByDateMock,
+  useMealsByRange: useMealsByRangeMock,
   useDeleteMeal: () => ({ mutateAsync: deleteMutateAsyncMock }),
 }));
 
@@ -29,6 +31,7 @@ vi.mock("@/hooks/use-toast", () => ({
 describe("smoke: history flow", () => {
   beforeEach(() => {
     useMealsByDateMock.mockReset();
+    useMealsByRangeMock.mockReset();
     deleteMutateAsyncMock.mockReset();
     toastMock.mockReset();
 
@@ -44,6 +47,12 @@ describe("smoke: history flow", () => {
           total_fat: 10,
           meal_items: [{ food_name: "Oatmeal", calories: 300 }],
         },
+      ],
+    });
+    useMealsByRangeMock.mockReturnValue({
+      isLoading: false,
+      data: [
+        { id: "meal-1", date: "2026-03-04", total_calories: 300 },
       ],
     });
   });

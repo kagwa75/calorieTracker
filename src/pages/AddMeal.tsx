@@ -18,7 +18,8 @@ export default function AddMeal() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const createMeal = useCreateMeal();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const photoAnalysisEnabled = import.meta.env.VITE_ENABLE_AI_PHOTO_ANALYSIS === "true";
 
   const [mealType, setMealType] = useState<MealType>(
@@ -192,10 +193,17 @@ export default function AddMeal() {
         <Card className="border-dashed">
           <CardContent className="p-6">
             <input
-              ref={fileInputRef}
+              ref={cameraInputRef}
               type="file"
               accept="image/*"
               capture="environment"
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/*"
               className="hidden"
               onChange={handlePhotoUpload}
             />
@@ -217,14 +225,14 @@ export default function AddMeal() {
                   <Button
                     variant="outline"
                     disabled={!photoAnalysisEnabled || analyzing}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => cameraInputRef.current?.click()}
                   >
                     <Camera className="mr-2 h-4 w-4" /> Take Photo
                   </Button>
                   <Button
                     variant="outline"
                     disabled={!photoAnalysisEnabled || analyzing}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => galleryInputRef.current?.click()}
                   >
                     <Upload className="mr-2 h-4 w-4" /> Upload
                   </Button>

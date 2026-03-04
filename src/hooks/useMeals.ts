@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { format, startOfDay, subDays } from "date-fns";
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
@@ -29,6 +30,61 @@ export function useMealsByDate(date: string) {
         .order("created_at", { ascending: true });
       if (error) throw error;
       return data;
+    },
+    enabled: !!user,
+  });
+}
+
+export function useMealsByRange(startDate: string, endDate: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["meals-range", user?.id, startDate, endDate],
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from("meals")
+        .select("id, date, total_calories")
+        .eq("user_id", user.id)
+        .gte("date", startDate)
+        .lte("date", endDate)
+        .order("date", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+}
+
+export function useMealStreak() {
+  const { user } = useAuth();
+  const today = startOfDay(new Date());
+  const todayStr = format(today, "yyyy-MM-dd");
+
+  return useQuery({
+    queryKey: ["meal-streak", user?.id, todayStr],
+    queryFn: async () => {
+      if (!user) return 0;
+
+      const earliestDate = format(subDays(today, 120), "yyyy-MM-dd");
+      const { data, error } = await supabase
+        .from("meals")
+        .select("date")
+        .eq("user_id", user.id)
+        .gte("date", earliestDate)
+        .order("date", { ascending: false });
+      if (error) throw error;
+
+      const loggedDays = new Set((data ?? []).map((meal) => meal.date));
+      let streak = 0;
+      let cursor = today;
+
+      while (loggedDays.has(format(cursor, "yyyy-MM-dd"))) {
+        streak += 1;
+        cursor = subDays(cursor, 1);
+      }
+
+      return streak;
     },
     enabled: !!user,
   });

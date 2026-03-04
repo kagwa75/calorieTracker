@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, Plus, CalendarDays, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const navItems = [
   { to: "/", icon: Home, label: "Home" },
@@ -15,7 +16,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background pb-20">
-      <main className="mx-auto max-w-lg px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-lg px-4 py-6">
+        <div className="mb-4 flex justify-end">
+          <ThemeToggle />
+        </div>
+        {children}
+      </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-lg items-center justify-around py-2">

@@ -1,18 +1,19 @@
 import { format } from "date-fns";
-import { useMealsByDate } from "@/hooks/useMeals";
+import { useMealStreak, useMealsByDate } from "@/hooks/useMeals";
 import { useProfile } from "@/hooks/useProfile";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CalorieProgress } from "@/components/dashboard/CalorieProgress";
 import { MacroSummary } from "@/components/dashboard/MacroSummary";
 import { MealCard } from "@/components/dashboard/MealCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Flame } from "lucide-react";
+import { CalendarCheck2, Flame } from "lucide-react";
 
 const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
 
 export default function Index() {
   const today = format(new Date(), "yyyy-MM-dd");
   const { data: meals, isLoading: mealsLoading } = useMealsByDate(today);
+  const { data: streak = 0, isLoading: streakLoading } = useMealStreak();
   const { data: profile, isLoading: profileLoading } = useProfile();
 
   const totalCalories = meals?.reduce((s, m) => s + (m.total_calories || 0), 0) ?? 0;
@@ -42,11 +43,30 @@ export default function Index() {
           <div className="space-y-4">
             <Skeleton className="h-40 rounded-2xl" />
             <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
             <Skeleton className="h-32 rounded-2xl" />
           </div>
         ) : (
           <>
             <CalorieProgress consumed={totalCalories} goal={goal} />
+            <div className="rounded-2xl border bg-card p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Consistency Streak</p>
+                  <p className="text-2xl font-bold">
+                    {streakLoading ? "..." : `${streak} ${streak === 1 ? "day" : "days"}`}
+                  </p>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15">
+                  <CalendarCheck2 className="h-5 w-5 text-primary" />
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {streak > 0
+                  ? "Nice momentum. Log today to keep the streak alive."
+                  : "No active streak yet. Start by logging your first meal today."}
+              </p>
+            </div>
             <MacroSummary protein={totalProtein} carbs={totalCarbs} fat={totalFat} />
 
             <div className="space-y-3">

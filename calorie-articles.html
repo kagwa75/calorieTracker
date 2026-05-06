@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Tracking Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F4EE;
+    --warm-white: #FDFBF7;
+    --ink: #1C1A16;
+    --ink-light: #5A5549;
+    --ink-faint: #9A9389;
+    --accent: #2D6A4F;
+    --accent-light: #52B788;
+    --accent-pale: #D8F3DC;
+    --amber: #B5451B;
+    --amber-pale: #FDEBD0;
+    --border: #E5E0D5;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.875rem;
+    color: var(--ink-light);
+    text-decoration: none;
+    font-weight: 400;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ─── HOME ─── */
+  .home { display: none; }
+  .home.active { display: block; }
+
+  .hero {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    max-width: 700px;
+    margin: 0 auto 1.5rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    max-width: 560px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  .article-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .article-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    text-decoration: none;
+    display: block;
+  }
+  .article-card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+    border-color: var(--accent-light);
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--accent-pale);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 0.875rem;
+  }
+  .card-tag.amber {
+    background: var(--amber-pale);
+    color: var(--amber);
+  }
+  .article-card h2 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 0.625rem;
+  }
+  .article-card p {
+    font-size: 0.875rem;
+    color: var(--ink-light);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .card-meta {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+  .card-dot { width: 3px; height: 3px; background: var(--border); border-radius: 50%; }
+
+  /* ─── ARTICLE PAGE ─── */
+  .article-page { display: none; }
+  .article-page.active { display: block; }
+
+  .article-header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 3.5rem 2rem 3rem;
+  }
+  .article-inner {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.15s;
+  }
+  .back-link:hover { color: var(--accent); }
+  .back-link svg { width: 14px; height: 14px; }
+  .article-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .article-header h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+  .article-header h1 em { font-style: italic; color: var(--accent); }
+  .article-lede {
+    font-size: 1.15rem;
+    color: var(--ink-light);
+    font-weight: 300;
+    line-height: 1.75;
+    border-left: 3px solid var(--accent-light);
+    padding-left: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .article-meta {
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-bottom: 1.25rem;
+  }
+
+  .article-body {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 5rem;
+  }
+  .article-body h2 {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 2.5rem 0 1rem;
+    line-height: 1.25;
+  }
+  .article-body h3 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 2rem 0 0.75rem;
+  }
+  .article-body p {
+    color: var(--ink-light);
+    margin-bottom: 1.25rem;
+    font-weight: 300;
+    font-size: 1rem;
+  }
+  .article-body strong { color: var(--ink); font-weight: 500; }
+
+  .callout {
+    background: var(--accent-pale);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+  }
+  .callout p { color: var(--accent); margin: 0; font-weight: 400; font-size: 0.95rem; }
+  .callout strong { color: var(--accent); }
+
+  .callout.amber {
+    background: var(--amber-pale);
+    border-color: var(--amber);
+  }
+  .callout.amber p { color: var(--amber); }
+  .callout.amber strong { color: var(--amber); }
+
+  .info-box {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+  .info-box h4 {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .stat-box {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-box .number {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.03em;
+  }
+  .stat-box .label {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  ul.article-list {
+    list-style: none;
+    margin: 1rem 0 1.5rem;
+    padding: 0;
+  }
+  ul.article-list li {
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    position: relative;
+    color: var(--ink-light);
+    font-weight: 300;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.975rem;
+  }
+  ul.article-list li:last-child { border-bottom: none; }
+  ul.article-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-light);
+  }
+  ul.article-list li strong { color: var(--ink); font-weight: 500; }
+
+  .food-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+  .food-table th {
+    background: var(--ink);
+    color: var(--cream);
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+  .food-table th:first-child { border-radius: 8px 0 0 0; }
+  .food-table th:last-child { border-radius: 0 8px 0 0; }
+  .food-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-light);
+  }
+  .food-table tr:last-child td { border-bottom: none; }
+  .food-table tr:nth-child(even) td { background: var(--warm-white); }
+  .food-table .highlight { color: var(--accent); font-weight: 500; }
+
+  /* related articles */
+  .related-articles {
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    background: var(--warm-white);
+  }
+  .related-inner {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+  .related-inner h3 {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  .related-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    text-decoration: none;
+    display: block;
+  }
+  .related-card:hover { border-color: var(--accent-light); }
+  .related-card p {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+    margin: 0;
+  }
+  .related-card span {
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 400;
+    display: block;
+    margin-top: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" onclick="showHome()"><span>Calorie</span>Guide</a>
+  <ul class="nav-links">
+    <li><a onclick="showHome()">All Articles</a></li>
+    <li><a onclick="showArticle('beginners')">Beginner's Guide</a></li>
+    <li><a onclick="showArticle('deficit')">Calorie Deficit</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div class="home active" id="home">
+  <div class="hero">
+    <p class="hero-eyebrow">Evidence-based nutrition guides</p>
+    <h1>Everything you need to know about <em>calorie tracking</em></h1>
+    <p>Practical, science-backed guides to help you understand nutrition, track your intake, and reach your goals.</p>
+  </div>
+
+  <div class="article-grid">
+
+    <a class="article-card" onclick="showArticle('track-weight-loss')">
+      <span class="card-tag">Beginner</span>
+      <h2>How to track calories for weight loss</h2>
+      <p>A step-by-step guide to getting started with calorie tracking, from choosing an app to measuring portions accurately.</p>
+      <div class="card-meta">
+        <span>8 min read</span><div class="card-dot"></div><span>Foundational</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('deficit')">
+      <span class="card-tag">Beginner</span>
+      <h2>What is a calorie deficit?</h2>
+      <p>Understand the single most important concept in weight loss — and how to create one safely without feeling miserable.</p>
+      <div class="card-meta">
+        <span>6 min read</span><div class="card-dot"></div><span>Foundational</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('daily-goal')">
+      <span class="card-tag">Beginner</span>
+      <h2>How to set a daily calorie goal</h2>
+      <p>Learn to calculate your TDEE, choose an appropriate deficit, and set a realistic daily calorie target that actually works.</p>
+      <div class="card-meta">
+        <span>7 min read</span><div class="card-dot"></div><span>Planning</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('beginners')">
+      <span class="card-tag">Beginner</span>
+      <h2>Calorie tracking for beginners</h2>
+      <p>New to counting calories? This beginner's guide covers everything from macros to food scales with zero overwhelm.</p>
+      <div class="card-meta">
+        <span>10 min read</span><div class="card-dot"></div><span>Complete guide</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('how-many-calories')">
+      <span class="card-tag">Planning</span>
+      <h2>How many calories should I eat to lose weight?</h2>
+      <p>The answer depends on your body, activity level, and goals. Here's exactly how to calculate it for yourself.</p>
+      <div class="card-meta">
+        <span>8 min read</span><div class="card-dot"></div><span>Calculator</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('not-losing')">
+      <span class="card-tag amber">Troubleshooting</span>
+      <h2>Why am I not losing weight in a calorie deficit?</h2>
+      <p>If you're tracking accurately but the scale isn't budging, here are the most common culprits — and how to fix them.</p>
+      <div class="card-meta">
+        <span>9 min read</span><div class="card-dot"></div><span>Problem solving</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('track-protein')">
+      <span class="card-tag">Nutrition</span>
+      <h2>How to track protein</h2>
+      <p>Protein is the most important macro for preserving muscle while losing fat. Learn how to hit your daily target.</p>
+      <div class="card-meta">
+        <span>7 min read</span><div class="card-dot"></div><span>Macros</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('satiety-foods')">
+      <span class="card-tag">Nutrition</span>
+      <h2>Best foods for staying full in a calorie deficit</h2>
+      <p>The most satisfying, volume-rich foods that keep hunger at bay while keeping your calories in check.</p>
+      <div class="card-meta">
+        <span>8 min read</span><div class="card-dot"></div><span>Food strategy</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('reading-labels')">
+      <span class="card-tag">Beginner</span>
+      <h2>How to read nutrition labels for calorie tracking</h2>
+      <p>Serving sizes, added sugars, and hidden calories — how to decode any food label in under 30 seconds.</p>
+      <div class="card-meta">
+        <span>6 min read</span><div class="card-dot"></div><span>Practical skills</span>
+      </div>
+    </a>
+
+    <a class="article-card" onclick="showArticle('exercise-calories')">
+      <span class="card-tag amber">Intermediate</span>
+      <h2>Should you eat back exercise calories?</h2>
+      <p>Fitness trackers overestimate burn. Here's how to think about exercise calories without derailing your progress.</p>
+      <div class="card-meta">
+        <span>7 min read</span><div class="card-dot"></div><span>Exercise</span>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: TRACK WEIGHT LOSS ═══════════ -->
+<div class="article-page" id="art-track-weight-loss">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        All articles
+      </a>
+      <div class="article-meta">
+        <span class="article-tag">Beginner · 8 min read</span>
+      </div>
+      <h1>How to track calories for <em>weight loss</em></h1>
+      <p class="article-lede">Calorie tracking has one of the strongest evidence bases in nutrition science. Done right, it turns vague intentions into precise feedback — and feedback is what creates lasting change.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>The idea of counting every calorie can feel tedious, even neurotic. But the research is clear: people who track their food intake consistently lose significantly more weight than those who don't. The reason is simple — <strong>most of us dramatically underestimate how much we eat.</strong></p>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">40%</div><div class="label">average underestimation of daily calories</div></div>
+      <div class="stat-box"><div class="number">3×</div><div class="label">more weight lost by consistent trackers</div></div>
+      <div class="stat-box"><div class="number">21</div><div class="label">days to build the habit of tracking</div></div>
+    </div>
+
+    <h2>Step 1: Get a food tracking app</h2>
+    <p>The easiest way to track is with a barcode-scanning app. You don't need anything fancy. The most popular options are MyFitnessPal, Cronometer, and Lose It. Each lets you scan packaged food barcodes and search a large database for restaurant meals and whole foods.</p>
+    <p>For the first week, don't change what you eat at all. Just track everything you currently eat. This gives you an honest baseline — and it's often more revealing than any diet advice you'll read.</p>
+
+    <h2>Step 2: Get a food scale</h2>
+    <p>A kitchen food scale is the single biggest upgrade you can make to your tracking accuracy. Cups and spoons are wildly inconsistent — a "cup of oats" can range from 80g to 140g depending on how you scoop. A scale removes all ambiguity.</p>
+
+    <div class="callout">
+      <p><strong>Quick start:</strong> You don't need to weigh everything forever. After a few weeks of weighing, you'll develop an accurate eye for portion sizes. Many people phase out the scale after building this calibration.</p>
+    </div>
+
+    <h2>Step 3: Learn the "big rocks" first</h2>
+    <p>Don't try to track every condiment and splash of milk on day one. Focus on the foods that make up 80% of your calories:</p>
+    <ul class="article-list">
+      <li><strong>Oils and fats</strong> — easily the most calorie-dense foods. One tablespoon of olive oil is 120 calories.</li>
+      <li><strong>Grains and starches</strong> — rice, pasta, bread. Portions are easy to misjudge.</li>
+      <li><strong>Proteins</strong> — meat, fish, eggs, dairy. Generally well-estimated, but weigh cooked vs raw correctly.</li>
+      <li><strong>Caloric drinks</strong> — juice, alcohol, smoothies. Often completely overlooked.</li>
+    </ul>
+
+    <h2>Step 4: Set your calorie target</h2>
+    <p>Use the Mifflin-St Jeor equation or a TDEE calculator online to estimate your maintenance calories. Then subtract 300–500 calories per day for a sustainable deficit. This creates a rate of loss of roughly 0.3–0.5kg per week — slow enough to preserve muscle, fast enough to see real progress.</p>
+
+    <h2>Step 5: Track consistently, not perfectly</h2>
+    <p>Consistency matters more than precision. A tracked day with a few estimations beats an untracked day every time. If you go to a restaurant and can't find the exact meal, log something close. An imperfect log still gives you far more information than no log at all.</p>
+
+    <div class="callout amber">
+      <p><strong>Common mistake:</strong> People often track breakfast and lunch carefully, then stop after dinner. The "forgotten" evening snacks are frequently 200–400 calories. Track everything, even small bites.</p>
+    </div>
+
+    <h2>How long should you track?</h2>
+    <p>Most people track actively for 3–6 months, then transition to periodic check-ins. By then, you've built enough nutritional awareness to make good decisions instinctively. Tracking is a tool, not a life sentence.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('deficit')"><p>What is a calorie deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('daily-goal')"><p>How to set a daily calorie goal</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('beginners')"><p>Calorie tracking for beginners</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: DEFICIT ═══════════ -->
+<div class="article-page" id="art-deficit">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Beginner · 6 min read</span></div>
+      <h1>What is a <em>calorie deficit?</em></h1>
+      <p class="article-lede">It's the foundation of every successful weight loss approach, regardless of what diet they follow. Here's the science — and how to apply it without misery.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>A calorie deficit simply means you're consuming fewer calories than your body burns. When this happens, your body turns to stored energy — primarily body fat — to make up the difference. Over time, this results in weight loss.</p>
+
+    <h2>Why a calorie deficit always works</h2>
+    <p>The first law of thermodynamics isn't optional. Energy in versus energy out determines body weight at the fundamental level. Every dietary approach that leads to weight loss — keto, intermittent fasting, low-fat, Mediterranean — works because it creates a calorie deficit. The diet is a vehicle; the deficit is the engine.</p>
+
+    <div class="info-box">
+      <h4>The math of fat loss</h4>
+      <p style="font-size:0.9rem; color:var(--ink-light); margin:0">One kilogram of body fat contains approximately 7,700 calories. A daily deficit of 500 calories creates a weekly deficit of 3,500 calories — roughly 0.45kg of fat loss per week. This is the basis of the oft-cited "1 lb per week" guideline.</p>
+    </div>
+
+    <h2>How big should your deficit be?</h2>
+    <p>This is where most people go wrong. The temptation is to go as aggressive as possible — 1,000+ calorie deficits, crash diets, very low calorie approaches. These can work short-term but create serious problems:</p>
+
+    <ul class="article-list">
+      <li><strong>Muscle loss</strong> — large deficits without adequate protein cause your body to burn muscle tissue alongside fat</li>
+      <li><strong>Metabolic adaptation</strong> — the body downregulates energy expenditure in response to prolonged severe restriction</li>
+      <li><strong>Rebound</strong> — severe restriction is psychologically unsustainable, leading to overeating</li>
+      <li><strong>Nutrient deficiencies</strong> — very low calorie diets often fail to provide adequate vitamins and minerals</li>
+    </ul>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">200</div><div class="label">cal/day — gentle, easy to sustain</div></div>
+      <div class="stat-box"><div class="number">350</div><div class="label">cal/day — moderate, recommended</div></div>
+      <div class="stat-box"><div class="number">500</div><div class="label">cal/day — aggressive, manageable</div></div>
+    </div>
+
+    <h2>The surplus side: weight gain</h2>
+    <p>The opposite of a deficit is a surplus — consuming more calories than you burn. A moderate surplus (200–300 cal/day) combined with resistance training is the mechanism behind muscle building. This is relevant if you're trying to "body recomposition" — lose fat and gain muscle simultaneously.</p>
+
+    <h2>The deficit isn't fixed</h2>
+    <p>Your total daily energy expenditure (TDEE) changes as you lose weight. A lighter body burns fewer calories at rest and during activity. This is why progress slows over time — and why periodic recalculation of your calorie target is important, typically every 4–8 weeks.</p>
+
+    <div class="callout">
+      <p><strong>Key insight:</strong> Diet breaks and maintenance phases ("eating at maintenance for 1–2 weeks") have been shown to reduce metabolic adaptation and improve long-term adherence. They aren't cheating — they're strategy.</p>
+    </div>
+
+    <h2>Does "eating clean" create a deficit automatically?</h2>
+    <p>Not necessarily. Wholesome, nutritious foods can absolutely be eaten in quantities that exceed your TDEE. Avocado, olive oil, nuts, whole grains, and fruit are all healthful — and all caloric. Tracking matters regardless of food quality.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('daily-goal')"><p>How to set a daily calorie goal</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight in a deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('how-many-calories')"><p>How many calories should I eat?</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: DAILY GOAL ═══════════ -->
+<div class="article-page" id="art-daily-goal">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Beginner · 7 min read</span></div>
+      <h1>How to set a <em>daily calorie goal</em></h1>
+      <p class="article-lede">A calorie goal isn't a number you find in a magazine. It's a personal calculation based on your body, your activity level, and how fast you want to lose weight.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>Setting a random calorie goal — say, 1,200 calories because you read it somewhere — is one of the most common tracking mistakes. Goals that are too low lead to muscle loss and burnout. Goals that are too high produce no results. Here's how to find your number.</p>
+
+    <h2>Step 1: Calculate your BMR</h2>
+    <p>Your Basal Metabolic Rate (BMR) is the number of calories your body burns at rest — just to keep you alive. The most accurate formula for most people is the <strong>Mifflin-St Jeor equation:</strong></p>
+
+    <div class="info-box">
+      <h4>Mifflin-St Jeor equation</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.5rem"><strong>Men:</strong> BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) + 5</p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0"><strong>Women:</strong> BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) − 161</p>
+    </div>
+
+    <h2>Step 2: Multiply by your activity multiplier</h2>
+    <p>Your BMR × an activity factor gives you your TDEE — Total Daily Energy Expenditure. This accounts for everything you do beyond sleeping.</p>
+
+    <table class="food-table">
+      <thead><tr><th>Activity level</th><th>Multiplier</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Sedentary</td><td class="highlight">× 1.2</td><td>Desk job, no exercise</td></tr>
+        <tr><td>Lightly active</td><td class="highlight">× 1.375</td><td>Exercise 1–3 days/week</td></tr>
+        <tr><td>Moderately active</td><td class="highlight">× 1.55</td><td>Exercise 3–5 days/week</td></tr>
+        <tr><td>Very active</td><td class="highlight">× 1.725</td><td>Hard exercise 6–7 days/week</td></tr>
+        <tr><td>Extremely active</td><td class="highlight">× 1.9</td><td>Physical job + daily training</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Step 3: Subtract your deficit</h2>
+    <p>From your TDEE, subtract a daily calorie amount based on your target rate of loss:</p>
+    <ul class="article-list">
+      <li><strong>−250 cal/day</strong> → ~0.25kg/week loss (gentle, sustainable)</li>
+      <li><strong>−500 cal/day</strong> → ~0.5kg/week loss (standard recommendation)</li>
+      <li><strong>−750 cal/day</strong> → ~0.75kg/week loss (aggressive, requires care)</li>
+    </ul>
+
+    <div class="callout amber">
+      <p><strong>Floor limit:</strong> Most nutrition bodies recommend not going below 1,200 calories for women or 1,500 calories for men, regardless of what the calculation suggests. Below these levels, meeting protein and micronutrient needs becomes very difficult.</p>
+    </div>
+
+    <h2>Step 4: Track for 2–4 weeks, then adjust</h2>
+    <p>TDEE formulas are estimates with ±10–15% error margins. Real-world tracking data is more accurate than any equation. If after three weeks your weight hasn't changed, your true maintenance is slightly higher than calculated — adjust your goal down by 100 calories. If you're losing faster than expected, your goal may be set too low.</p>
+
+    <h2>Example calculation</h2>
+    <div class="info-box">
+      <h4>Example: 35-year-old woman, 70kg, 165cm, moderately active</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">BMR = (10 × 70) + (6.25 × 165) − (5 × 35) − 161 = <strong>1,476 calories</strong></p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">TDEE = 1,476 × 1.55 = <strong>2,288 calories</strong></p>
+      <p style="font-size:0.9rem;color:var(--ink);margin:0">Daily goal (−500 deficit) = <strong>1,788 calories</strong></p>
+    </div>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('how-many-calories')"><p>How many calories should I eat to lose weight?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('track-weight-loss')"><p>How to track calories for weight loss</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight in a deficit?</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: BEGINNERS ═══════════ -->
+<div class="article-page" id="art-beginners">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Beginner · 10 min read</span></div>
+      <h1>Calorie tracking <em>for beginners</em></h1>
+      <p class="article-lede">Everything you need to go from "I don't know where to start" to confidently tracking your food within a week — without obsessing over every crumb.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>Calorie tracking has a reputation for being complicated, time-consuming, or even harmful. In reality, it's a learnable skill — and like most skills, it gets easier fast. This guide covers everything from the vocabulary to the practical daily habits.</p>
+
+    <h2>The vocabulary you need</h2>
+    <ul class="article-list">
+      <li><strong>Calorie:</strong> A unit of energy. Food provides energy your body uses to function, move, and think.</li>
+      <li><strong>Macro (macronutrient):</strong> Protein, carbohydrates, and fat — the three main components of food, each with distinct calorie values.</li>
+      <li><strong>TDEE:</strong> Total Daily Energy Expenditure — the total calories your body burns in a day.</li>
+      <li><strong>Deficit:</strong> Consuming fewer calories than your TDEE, causing weight loss over time.</li>
+      <li><strong>Serving size:</strong> The reference amount listed on a food label. Often not the amount you actually eat.</li>
+    </ul>
+
+    <h2>Calories per gram: the basics</h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">4</div><div class="label">calories per gram of protein</div></div>
+      <div class="stat-box"><div class="number">4</div><div class="label">calories per gram of carbohydrate</div></div>
+      <div class="stat-box"><div class="number">9</div><div class="label">calories per gram of fat</div></div>
+      <div class="stat-box"><div class="number">7</div><div class="label">calories per gram of alcohol</div></div>
+    </div>
+
+    <h2>Your first week: observe, don't change</h2>
+    <p>For your first 5–7 days of tracking, the only goal is to log what you actually eat — not what you wish you ate. No restrictions, no changes. This baseline reveals your real eating patterns and gives you an honest starting point.</p>
+
+    <div class="callout">
+      <p>Most people discover 2–3 consistent "calorie leaks" during this phase — specific foods or habits that quietly add hundreds of calories. Common ones: cooking oils, salad dressings, drinks, and mindless snacking.</p>
+    </div>
+
+    <h2>Choosing a tracking app</h2>
+    <p>Any of the major apps will work well. The best one is whichever you'll actually use consistently. Key features to look for:</p>
+    <ul class="article-list">
+      <li><strong>Barcode scanner</strong> — non-negotiable for packaged foods. Saves enormous time.</li>
+      <li><strong>Large food database</strong> — more entries means fewer gaps. MyFitnessPal has 14 million+ foods.</li>
+      <li><strong>Custom foods</strong> — lets you enter recipes or restaurant meals.</li>
+      <li><strong>Macro breakdown</strong> — shows protein, carb, and fat split, not just calories.</li>
+    </ul>
+
+    <h2>Do you need a food scale?</h2>
+    <p>For the first few months: yes. Volume measurements (cups, tablespoons) are inconsistent enough to significantly skew your tracking. A basic kitchen scale costs under $15 and dramatically improves accuracy.</p>
+    <p>After 2–3 months of weighing, you'll develop accurate visual estimates. Many people reach a point where they only weigh foods they're less confident about.</p>
+
+    <h2>How to handle restaurant meals</h2>
+    <p>Restaurant meals are the hardest part of tracking — portions are large and recipes are often unknown. Strategies that work:</p>
+    <ul class="article-list">
+      <li>Search for the chain's meal in the app — most major chains have entries</li>
+      <li>Find a similar home-cooked meal and add 20–30% (restaurants use more oil and butter)</li>
+      <li>Use the "defensive logging" approach: log the highest reasonable estimate</li>
+      <li>On restaurant days, be especially accurate with all other meals</li>
+    </ul>
+
+    <h2>How strict do you need to be?</h2>
+    <p>Within 10% accuracy on most days is sufficient for meaningful results. Obsessive precision isn't the goal — <strong>consistent awareness is.</strong> Track 6 out of 7 days and you'll still get 85%+ of the benefit. Track 7 out of 7 with 90% accuracy and results will come.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('deficit')"><p>What is a calorie deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('track-protein')"><p>How to track protein</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('reading-labels')"><p>How to read nutrition labels</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: HOW MANY CALORIES ═══════════ -->
+<div class="article-page" id="art-how-many-calories">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Planning · 8 min read</span></div>
+      <h1>How many calories should I eat <em>to lose weight?</em></h1>
+      <p class="article-lede">There's no single answer — but there is a precise method for finding your personal number. Here's exactly how to calculate it.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>The "1,200 calorie diet" became cultural shorthand for weight loss, but it's both arbitrary and often inappropriate. Your ideal intake depends on your body size, activity level, goals, and biology. The right number for you could be anywhere from 1,400 to 2,400+ calories per day.</p>
+
+    <h2>The two-step calculation</h2>
+    <p>Finding your calorie target is a two-step process: calculate your maintenance calories, then subtract a deficit appropriate to your goals.</p>
+
+    <h3>Your maintenance calories (TDEE)</h3>
+    <p>Use the Mifflin-St Jeor BMR formula (see our <a style="color:var(--accent);cursor:pointer" onclick="showArticle('daily-goal')">calorie goal guide</a> for the full calculation), then multiply by your activity factor. For most lightly-to-moderately active adults, TDEE falls between 1,800 and 2,800 calories.</p>
+
+    <h3>Choosing your deficit</h3>
+    <table class="food-table">
+      <thead><tr><th>Goal</th><th>Daily deficit</th><th>Expected loss</th></tr></thead>
+      <tbody>
+        <tr><td>Slow and easy</td><td class="highlight">200–300 cal</td><td>0.2–0.3 kg/week</td></tr>
+        <tr><td>Standard</td><td class="highlight">400–500 cal</td><td>0.4–0.5 kg/week</td></tr>
+        <tr><td>Faster (more effort)</td><td class="highlight">600–750 cal</td><td>0.6–0.75 kg/week</td></tr>
+        <tr><td>Aggressive (caution)</td><td class="highlight">750–1000 cal</td><td>0.75–1 kg/week</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Factors that adjust your target</h2>
+    <p>The formula gives you an estimate. Real-world adjustments depend on:</p>
+    <ul class="article-list">
+      <li><strong>Body composition:</strong> More muscle mass = higher resting metabolism = higher TDEE</li>
+      <li><strong>Age:</strong> Metabolism slows roughly 1–2% per decade after 30</li>
+      <li><strong>Hormonal factors:</strong> Thyroid function, insulin sensitivity, and other hormones affect energy use</li>
+      <li><strong>NEAT (Non-Exercise Activity Thermogenesis):</strong> Fidgeting, walking, standing — varies hugely between people</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Best practice:</strong> Start with the calculated target, track your weight daily (and average weekly), and adjust after 3 weeks of data. If losing faster than 0.8kg/week, eat a bit more. If no change, reduce by 100 calories.</p>
+    </div>
+
+    <h2>Calorie ranges by body type</h2>
+    <p>While individual variation matters, these ranges are typical starting points for moderate-activity adults aiming to lose weight:</p>
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">1,400<span style="font-size:1rem">–</span>1,700</div><div class="label">smaller-framed women</div></div>
+      <div class="stat-box"><div class="number">1,700<span style="font-size:1rem">–</span>2,000</div><div class="label">average women / smaller men</div></div>
+      <div class="stat-box"><div class="number">1,800<span style="font-size:1rem">–</span>2,400</div><div class="label">average to larger men</div></div>
+    </div>
+
+    <h2>What about very low calorie diets?</h2>
+    <p>Very Low Calorie Diets (VLCDs) — typically 800 calories or below — are medically supervised interventions for people with obesity-related health conditions. They're not appropriate as a self-directed approach and carry real risks including gallstones, cardiac irregularities, and severe muscle loss.</p>
+
+    <div class="callout amber">
+      <p><strong>Red flag:</strong> If your calculated target comes out below 1,200 (women) or 1,500 (men), this usually means the activity multiplier is off, or the deficit is set too aggressively. Revisit the calculation, don't just follow the number.</p>
+    </div>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('daily-goal')"><p>How to set a daily calorie goal</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight in a deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('satiety-foods')"><p>Best foods for staying full in a deficit</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: NOT LOSING ═══════════ -->
+<div class="article-page" id="art-not-losing">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Troubleshooting · 9 min read</span></div>
+      <h1>Why am I not losing weight <em>in a calorie deficit?</em></h1>
+      <p class="article-lede">The most frustrating experience in dieting. But there are clear, evidence-based explanations — and most of them have actionable solutions.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>First: if you're in a genuine calorie deficit, you will lose weight. That's thermodynamics. The question is almost always one of three things: the deficit isn't as large as you think, weight loss is happening but masked by other factors, or the timeframe is shorter than you realize.</p>
+
+    <h2>1. You're eating more than you think</h2>
+    <p>Research consistently shows that people underestimate their calorie intake by 20–40%. This happens through:</p>
+    <ul class="article-list">
+      <li><strong>Cooking oil and butter</strong> — rarely measured, enormously calorific. A "splash" of olive oil is often 100–150 calories.</li>
+      <li><strong>Bites and tastes</strong> — food while cooking, finishing kids' plates, one chip from a bag. These are real calories.</li>
+      <li><strong>Incorrect database entries</strong> — some MyFitnessPal entries are user-submitted with errors. Cross-reference suspicious entries.</li>
+      <li><strong>Raw vs cooked confusion</strong> — 100g of raw chicken becomes ~75g cooked. Logging the wrong state skews protein and calories.</li>
+      <li><strong>Weekend divergence</strong> — many people track weekdays but not weekends. Weekend eating often wipes out weekday deficits.</li>
+    </ul>
+
+    <div class="callout amber">
+      <p><strong>Fix it:</strong> For one week, weigh everything on a food scale and log every single bite. Most people find 200–500 "missing" calories per day during this audit.</p>
+    </div>
+
+    <h2>2. Water retention is masking fat loss</h2>
+    <p>Body weight fluctuates 1–3kg day-to-day based on water, sodium, hormones, and digestive contents. Fat loss is linear; body weight is not. You can lose 0.5kg of fat in a week while the scale shows no change — or even an increase.</p>
+    <p>Common causes of temporary water retention: high sodium intake, starting a new exercise program (muscles store glycogen with water), menstrual cycle (fluctuations of 1–3kg are normal), constipation, and high-carb days.</p>
+
+    <div class="callout">
+      <p><strong>Solution:</strong> Weigh yourself daily at the same time (morning, after bathroom, before eating) and take the weekly average. Compare week-over-week averages, not individual days. Progress will be visible in the trend.</p>
+    </div>
+
+    <h2>3. Your TDEE estimate was too high</h2>
+    <p>TDEE calculators are estimates. If you've been at your target for 4+ weeks with no average weight change, your actual maintenance is probably lower than calculated — meaning what you think is a deficit is actually maintenance eating.</p>
+    <p>Reduce your daily target by 100–150 calories and reassess after 3 more weeks.</p>
+
+    <h2>4. Metabolic adaptation</h2>
+    <p>After extended calorie restriction, the body reduces its energy expenditure through several mechanisms: lower core temperature, reduced NEAT (unconscious movement), reduced thyroid output, and lower leptin levels. This is real, but often overstated as an excuse for why "deficits don't work."</p>
+    <p>Adaptation typically reduces TDEE by 5–15% — meaningful, but manageable. Strategies to counteract it include diet breaks (eating at maintenance for 1–2 weeks), refeed days, and prioritizing resistance training.</p>
+
+    <h2>5. The timeframe is too short</h2>
+    <p>Weight loss is slow. At 0.5kg/week, four weeks of perfect tracking results in 2kg of fat loss — often barely visible due to water fluctuations. Many people abandon ship after 2–3 weeks because "it's not working," when in fact it is.</p>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">4</div><div class="label">weeks needed to see a clear trend</div></div>
+      <div class="stat-box"><div class="number">12</div><div class="label">weeks for visible body change</div></div>
+      <div class="stat-box"><div class="number">6+</div><div class="label">months for substantial transformation</div></div>
+    </div>
+
+    <h2>6. Medical factors</h2>
+    <p>In a small percentage of cases, genuine metabolic issues can impair weight loss: hypothyroidism, polycystic ovary syndrome (PCOS), insulin resistance, and Cushing's syndrome among them. If you've been in a measured, consistent deficit for 8+ weeks with zero progress, a conversation with your doctor and basic bloodwork is warranted.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('deficit')"><p>What is a calorie deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('how-many-calories')"><p>How many calories should I eat?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('track-weight-loss')"><p>How to track calories for weight loss</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: TRACK PROTEIN ═══════════ -->
+<div class="article-page" id="art-track-protein">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Nutrition · 7 min read</span></div>
+      <h1>How to <em>track protein</em></h1>
+      <p class="article-lede">Protein is the most important macro to track during a calorie deficit. It preserves muscle, keeps you full, and requires more energy to digest. Here's how to hit your target every day.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>When people talk about calorie tracking, they often focus only on the calorie number. But protein intake can be the difference between losing mostly fat versus losing fat and muscle. <strong>Losing muscle makes you weaker, slows your metabolism, and often leaves you looking "skinny-fat" rather than lean.</strong></p>
+
+    <h2>How much protein do you need?</h2>
+    <p>Current research supports a target of <strong>1.6–2.2g of protein per kg of bodyweight per day</strong> for people trying to preserve or build muscle during a deficit. A common simplified guideline is about 0.8–1g per pound of bodyweight.</p>
+
+    <div class="info-box">
+      <h4>Example targets</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">70kg person: <strong>112–154g protein/day</strong></p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">80kg person: <strong>128–176g protein/day</strong></p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0">90kg person: <strong>144–198g protein/day</strong></p>
+    </div>
+
+    <h2>Best protein sources by density</h2>
+    <table class="food-table">
+      <thead><tr><th>Food</th><th>Serving</th><th>Protein</th><th>Calories</th></tr></thead>
+      <tbody>
+        <tr><td>Chicken breast (cooked)</td><td>100g</td><td class="highlight">31g</td><td>165</td></tr>
+        <tr><td>Tuna (canned in water)</td><td>100g</td><td class="highlight">29g</td><td>120</td></tr>
+        <tr><td>Egg whites</td><td>100g</td><td class="highlight">11g</td><td>52</td></tr>
+        <tr><td>Greek yogurt (0% fat)</td><td>200g</td><td class="highlight">20g</td><td>110</td></tr>
+        <tr><td>Cottage cheese (low fat)</td><td>200g</td><td class="highlight">24g</td><td>180</td></tr>
+        <tr><td>Salmon</td><td>100g</td><td class="highlight">25g</td><td>208</td></tr>
+        <tr><td>Lentils (cooked)</td><td>200g</td><td class="highlight">18g</td><td>230</td></tr>
+        <tr><td>Whey protein powder</td><td>30g scoop</td><td class="highlight">24g</td><td>120</td></tr>
+      </tbody>
+    </table>
+
+    <h2>How to hit your target daily</h2>
+    <p>The most reliable strategy is to build each meal around a protein source first, then fill in carbs and fats. Aiming for 25–40g of protein per meal across 3–4 meals makes the daily target achievable without forcing massive quantities at once.</p>
+
+    <ul class="article-list">
+      <li><strong>Breakfast:</strong> Greek yogurt + eggs, or protein powder smoothie (30–40g)</li>
+      <li><strong>Lunch:</strong> Chicken, tuna, or legume-based meal (35–45g)</li>
+      <li><strong>Dinner:</strong> Lean meat, fish, or tofu as the centerpiece (35–50g)</li>
+      <li><strong>Snacks:</strong> Cottage cheese, jerky, edamame, or another yogurt (10–20g)</li>
+    </ul>
+
+    <h2>Tracking protein accurately</h2>
+    <p>The most important detail: <strong>log protein by cooked weight for meat.</strong> Raw chicken breast is about 22g protein per 100g; cooked, it's around 31g per 100g (water evaporates). Most food databases list cooked values. If you weigh raw, search "raw chicken breast" specifically.</p>
+
+    <div class="callout">
+      <p><strong>Protein has a thermic effect:</strong> Your body burns roughly 25–30% of protein calories just through digestion. This is part of why high-protein diets create slightly larger effective deficits than the numbers suggest.</p>
+    </div>
+
+    <h2>What if you're vegetarian or vegan?</h2>
+    <p>Plant proteins are typically less calorie-efficient than animal proteins, but hitting high protein targets is absolutely achievable. Key sources: tofu, tempeh, seitan, legumes (lentils, chickpeas, edamame), high-protein grains (quinoa, amaranth), and plant-based protein powders (pea protein performs well).</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('satiety-foods')"><p>Best foods for staying full in a deficit</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('beginners')"><p>Calorie tracking for beginners</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight?</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: SATIETY FOODS ═══════════ -->
+<div class="article-page" id="art-satiety-foods">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Nutrition · 8 min read</span></div>
+      <h1>Best foods for staying <em>full in a calorie deficit</em></h1>
+      <p class="article-lede">Hunger is the enemy of adherence. These foods have the highest satiety per calorie — meaning they fill you up without filling up your calorie budget.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>The biggest reason diets fail isn't knowledge — it's hunger. When you're eating less than your body wants, satiety signals drop, hunger hormones rise, and willpower erodes. The solution isn't more discipline; it's choosing foods that satisfy hunger at a lower calorie cost.</p>
+
+    <h2>What makes food filling?</h2>
+    <p>Food satiety researchers have identified four primary drivers of fullness:</p>
+    <ul class="article-list">
+      <li><strong>Protein content</strong> — the most satiating macronutrient per calorie, largely due to its effect on hunger hormones ghrelin and peptide YY</li>
+      <li><strong>Fibre content</strong> — slows digestion, adds bulk, and feeds gut bacteria associated with satiety signals</li>
+      <li><strong>Water content</strong> — high-water foods like vegetables and soup add physical volume and weight with minimal calories</li>
+      <li><strong>Energy density</strong> — low kcal/100g foods let you eat larger physical portions for the same calorie cost</li>
+    </ul>
+
+    <h2>The most filling low-calorie foods</h2>
+    <table class="food-table">
+      <thead><tr><th>Food</th><th>Calories per 100g</th><th>Protein</th><th>Fibre</th></tr></thead>
+      <tbody>
+        <tr><td>Cucumber</td><td class="highlight">16</td><td>0.7g</td><td>0.5g</td></tr>
+        <tr><td>Lettuce / leafy greens</td><td class="highlight">15–20</td><td>1.5g</td><td>1.3g</td></tr>
+        <tr><td>Courgette / zucchini</td><td class="highlight">17</td><td>1.2g</td><td>1.1g</td></tr>
+        <tr><td>Watermelon</td><td class="highlight">30</td><td>0.6g</td><td>0.4g</td></tr>
+        <tr><td>Strawberries</td><td class="highlight">32</td><td>0.7g</td><td>2g</td></tr>
+        <tr><td>Broccoli</td><td class="highlight">34</td><td>2.8g</td><td>2.6g</td></tr>
+        <tr><td>Mushrooms</td><td class="highlight">22</td><td>3.1g</td><td>1g</td></tr>
+        <tr><td>Cottage cheese (low fat)</td><td class="highlight">84</td><td>11g</td><td>0g</td></tr>
+        <tr><td>Egg whites</td><td class="highlight">52</td><td>11g</td><td>0g</td></tr>
+        <tr><td>Lentils (cooked)</td><td class="highlight">116</td><td>9g</td><td>7.9g</td></tr>
+        <tr><td>Oats (cooked)</td><td class="highlight">71</td><td>2.5g</td><td>1.7g</td></tr>
+        <tr><td>Greek yogurt (0%)</td><td class="highlight">59</td><td>10g</td><td>0g</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Volume eating: the game changer</h2>
+    <p>Volume eating is the strategy of maximising physical food volume per calorie. A bowl of leafy greens, cucumber, mushrooms, cherry tomatoes, and lean protein can be 500g of food for 250 calories — physically filling your stomach and triggering stretch receptors that signal fullness, regardless of calorie content.</p>
+
+    <div class="callout">
+      <p><strong>Practical tip:</strong> Start every meal with a large salad or broth-based soup. Studies show this reduces total meal calorie intake by 10–15% by activating early satiety signals before the higher-calorie components arrive.</p>
+    </div>
+
+    <h2>Protein: the satiety superstar</h2>
+    <p>Of all the macros, protein has the strongest effect on hunger suppression. High-protein meals reduce ghrelin (the hunger hormone) more effectively than equivalent-calorie carb or fat meals, and increase satiety hormones for longer. This is one reason high-protein diets in studies consistently outperform low-protein diets for long-term adherence.</p>
+
+    <h2>Foods that are the opposite: low satiety, high calorie</h2>
+    <p>Just as important as knowing what to eat is understanding what to limit. These foods are calorie-dense and highly palatable but trigger weak satiety responses:</p>
+    <ul class="article-list">
+      <li><strong>Ultra-processed snacks</strong> — engineered to bypass satiety signals (chips, cookies, crackers)</li>
+      <li><strong>Refined carbohydrates</strong> — white bread and sugary foods digest quickly, spiking then crashing hunger</li>
+      <li><strong>Oils and nut butters</strong> — extremely calorie-dense; portion control is essential</li>
+      <li><strong>Caloric drinks</strong> — liquid calories don't trigger the same satiety as solid food</li>
+    </ul>
+
+    <h2>Practical meal framework</h2>
+    <p>A simple template for building filling, low-calorie meals:</p>
+    <div class="info-box">
+      <h4>The satiety plate formula</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">½ plate: non-starchy vegetables (greens, broccoli, peppers, mushrooms)</p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">¼ plate: lean protein (chicken, fish, eggs, legumes)</p>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0">¼ plate: complex carbs or legumes (oats, sweet potato, lentils, quinoa)</p>
+    </div>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('track-protein')"><p>How to track protein</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('deficit')"><p>What is a calorie deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight?</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: READING LABELS ═══════════ -->
+<div class="article-page" id="art-reading-labels">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Beginner · 6 min read</span></div>
+      <h1>How to read nutrition labels <em>for calorie tracking</em></h1>
+      <p class="article-lede">Nutrition labels pack enormous information into a small space. Here's exactly what to look at — and what to ignore — when tracking calories.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>The nutrition facts panel is your most reliable source of calorie data for packaged foods. But it has quirks that trip up even experienced trackers. Here's a complete walkthrough.</p>
+
+    <h2>Step 1: Check the serving size first</h2>
+    <p>The most common tracking error: assuming the entire package is one serving. The serving size is listed at the top of the panel, and all numbers below it apply to that amount — not the whole container.</p>
+
+    <div class="callout amber">
+      <p><strong>Classic trap:</strong> A bag of chips says 150 calories per serving. The bag contains 3 servings. If you eat the whole bag, that's 450 calories — not 150.</p>
+    </div>
+
+    <p>If you eat more or less than the listed serving, you need to scale the calories accordingly. A food scale makes this exact.</p>
+
+    <h2>Step 2: Read the calories per serving</h2>
+    <p>This is the headline number. In the US and UK, this is displayed prominently. <strong>Per 100g figures</strong> (common in UK/EU labels) are useful for comparing products — the food with fewer calories per 100g is less energy-dense — but you still need to multiply by how much you actually eat.</p>
+
+    <h2>Step 3: Scan the macros</h2>
+    <p>Below total calories, you'll find the three macronutrients:</p>
+    <ul class="article-list">
+      <li><strong>Total Fat</strong> — includes saturated and unsaturated fats. All fat is 9 cal/g.</li>
+      <li><strong>Total Carbohydrate</strong> — includes dietary fibre and sugars. All carbs are 4 cal/g.</li>
+      <li><strong>Protein</strong> — 4 cal/g. Look for high protein relative to calories for efficient muscle-preserving foods.</li>
+    </ul>
+
+    <h2>What "% Daily Value" means</h2>
+    <p>The percentage daily values are based on a 2,000 calorie diet. They're a rough guide, not precise targets — especially if your calorie goal differs significantly from 2,000. Use the actual gram amounts for tracking, not the percentages.</p>
+
+    <h2>Added sugars vs total sugars</h2>
+    <p>Total sugars includes both natural sugars (from fruit or dairy) and added sugars (refined sugar added during processing). For health and satiety, limiting added sugars matters more than total sugar. Plain Greek yogurt may have 6g of total sugar — all from naturally occurring lactose — with zero added sugars.</p>
+
+    <h2>Fibre and net carbs</h2>
+    <p>Dietary fibre, while listed under carbohydrates, is not fully metabolised by the body. The concept of "net carbs" (total carbs − fibre) is popular in low-carb eating. If you're tracking total calories, this distinction matters less, as fibre calories are already accounted for (fibre provides ~2 cal/g versus carbs' ~4 cal/g on average).</p>
+
+    <div class="callout">
+      <p><strong>Quick scan technique:</strong> For any packaged food, check (1) serving size, (2) calories per serving, (3) protein content. These three numbers tell you almost everything you need for weight management.</p>
+    </div>
+
+    <h2>Ingredients list</h2>
+    <p>Ingredients are listed in descending order by weight. The first 3–5 ingredients make up the majority of the product. If refined sugar or a form of added fat appears in the first three ingredients, the product is likely highly processed and low-satiety.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('beginners')"><p>Calorie tracking for beginners</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('track-protein')"><p>How to track protein</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('track-weight-loss')"><p>How to track calories for weight loss</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARTICLE: EXERCISE CALORIES ═══════════ -->
+<div class="article-page" id="art-exercise-calories">
+  <div class="article-header">
+    <div class="article-inner">
+      <a class="back-link" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All articles</a>
+      <div class="article-meta"><span class="article-tag">Intermediate · 7 min read</span></div>
+      <h1>Should you eat back <em>exercise calories?</em></h1>
+      <p class="article-lede">Your fitness tracker says you burned 600 calories on that run. Should you eat them back? The answer depends on how you set your calorie goal — and trackers are far less accurate than they claim.</p>
+    </div>
+  </div>
+  <div class="article-body">
+    <p>This is one of the most common and most misunderstood questions in calorie tracking. The answer depends on one critical variable: <strong>whether you included exercise in your TDEE calculation or not.</strong></p>
+
+    <h2>Two approaches — pick one</h2>
+    <div class="info-box">
+      <h4>Approach A: TDEE includes exercise</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">You used an activity multiplier of 1.55 (moderately active) when calculating your TDEE. This already accounts for your exercise. Your daily calorie goal already "bakes in" those burns.</p>
+      <p style="font-size:0.9rem;color:var(--ink);font-weight:500;margin:0">→ Do NOT eat back exercise calories. You'll eliminate your deficit.</p>
+    </div>
+    <div class="info-box" style="margin-top:1rem">
+      <h4>Approach B: TDEE uses sedentary multiplier only</h4>
+      <p style="font-size:0.9rem;color:var(--ink-light);margin:0 0 0.4rem">You used 1.2 (sedentary) for your baseline and log exercise separately. Your calorie goal only covers non-exercise living. Exercise creates additional deficit on top.</p>
+      <p style="font-size:0.9rem;color:var(--ink);font-weight:500;margin:0">→ Eat back 50–70% of exercise calories (trackers overestimate).</p>
+    </div>
+
+    <h2>Why tracker calorie estimates are unreliable</h2>
+    <p>Studies comparing fitness tracker calorie estimates to measured energy expenditure are sobering. Apple Watch and Fitbit overestimate calorie burn by an average of 20–90% depending on the activity. Running estimates tend to be more accurate (±10–15%); cycling and strength training estimates can be off by 50–100%.</p>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="number">~27%</div><div class="label">average overestimation by fitness trackers</div></div>
+      <div class="stat-box"><div class="number">50%</div><div class="label">of trackers overestimate by >50% for strength training</div></div>
+    </div>
+
+    <div class="callout amber">
+      <p><strong>The safe rule:</strong> If eating back exercise calories, use 50–60% of the tracker's estimate. This accounts for overestimation while still allowing appropriate refuelling on active days.</p>
+    </div>
+
+    <h2>What about strength training?</h2>
+    <p>Weight training burns fewer calories during the session than cardio of equivalent duration, but creates an "afterburn" effect (excess post-exercise oxygen consumption, or EPOC) that elevates metabolism for hours afterward. Trackers almost never account for this. The total metabolic effect of a strength session is typically 150–300 calories for a moderately intense 45-minute workout.</p>
+
+    <h2>The simplest approach</h2>
+    <p>If the math and multiple-approach complexity is frustrating, here's the simplest reliable method:</p>
+    <ul class="article-list">
+      <li>Use a TDEE that includes your average weekly exercise (lightly or moderately active multiplier)</li>
+      <li>Set your deficit from that number</li>
+      <li>Don't log exercise calories separately or eat them back</li>
+      <li>Reassess every 4 weeks based on actual results</li>
+    </ul>
+    <p>This approach is slightly less precise on days you exercise much more or much less than average, but it removes the tracker-overestimation problem entirely.</p>
+  </div>
+  <div class="related-articles">
+    <div class="related-inner">
+      <h3>Continue reading</h3>
+      <div class="related-grid">
+        <a class="related-card" onclick="showArticle('daily-goal')"><p>How to set a daily calorie goal</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('not-losing')"><p>Why am I not losing weight in a deficit?</p><span>Read article →</span></a>
+        <a class="related-card" onclick="showArticle('how-many-calories')"><p>How many calories should I eat?</p><span>Read article →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const articles = {
+    'track-weight-loss': 'art-track-weight-loss',
+    'deficit': 'art-deficit',
+    'daily-goal': 'art-daily-goal',
+    'beginners': 'art-beginners',
+    'how-many-calories': 'art-how-many-calories',
+    'not-losing': 'art-not-losing',
+    'track-protein': 'art-track-protein',
+    'satiety-foods': 'art-satiety-foods',
+    'reading-labels': 'art-reading-labels',
+    'exercise-calories': 'art-exercise-calories'
+  };
+
+  function showHome() {
+    document.getElementById('home').classList.add('active');
+    Object.values(articles).forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function showArticle(slug) {
+    document.getElementById('home').classList.remove('active');
+    Object.values(articles).forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    const targetId = articles[slug];
+    if (targetId) {
+      document.getElementById(targetId).classList.add('active');
+    }
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

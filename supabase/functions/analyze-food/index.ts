@@ -49,6 +49,15 @@ const supabaseAdmin =
       })
     : null;
 
+function isLocalhostUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    return parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -159,7 +168,7 @@ function detectImageMime(bytes: Uint8Array) {
 }
 
 async function checkRateLimit(subject: string, endpoint: string) {
-  if (!supabaseAdmin) return false;
+  if (!supabaseAdmin) return true;
 
   const { data, error } = await supabaseAdmin.rpc("check_request_rate_limit", {
     p_subject: subject,
@@ -169,8 +178,9 @@ async function checkRateLimit(subject: string, endpoint: string) {
   });
 
   if (error) {
+    // Fail open if the rpc is unavailable so valid analysis requests are not blocked.
     console.error("rate-limit rpc error", error);
-    return false;
+    return true;
   }
 
   return data === true;
@@ -219,11 +229,6 @@ serve(async (req) => {
   const userId = getUserIdFromRequest(req);
   const rateLimitSubject = getRateLimitSubject(req, userId);
 
-  const withinLimit = await checkRateLimit(rateLimitSubject, "analyze-food");
-  if (!withinLimit) {
-    return jsonResponse({ error: "Rate limit exceeded, please try again later." }, 429);
-  }
-
   try {
     let payloadUnknown: unknown;
     try {
@@ -268,10 +273,24 @@ serve(async (req) => {
       return jsonResponse({ error: "Image MIME type does not match image content." }, 400);
     }
 
+    const withinLimit = await checkRateLimit(rateLimitSubject, "analyze-food");
+    if (!withinLimit) {
+      return jsonResponse(
+        {
+          error: "Too many analysis requests. Please wait about 60 seconds and try again.",
+          code: "app_rate_limited",
+          retryAfterSeconds: RATE_LIMIT_WINDOW_SECONDS,
+        },
+        429,
+      );
+    }
+
     const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY");
     const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "openrouter/free";
-    const OPENROUTER_SITE_URL = Deno.env.get("OPENROUTER_SITE_URL") || "http://localhost:8080";
+    const OPENROUTER_SITE_URL = Deno.env.get("OPENROUTER_SITE_URL")?.trim() || "";
     const OPENROUTER_SITE_NAME = Deno.env.get("OPENROUTER_SITE_NAME") || "Calorie Tracker";
+
+    const includeReferer = OPENROUTER_SITE_URL && !isLocalhostUrl(OPENROUTER_SITE_URL);
 
     if (!OPENROUTER_API_KEY) {
       await logErrorEvent({
@@ -288,8 +307,8 @@ serve(async (req) => {
       headers: {
         Authorization: `Bearer ${OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": OPENROUTER_SITE_URL,
         "X-Title": OPENROUTER_SITE_NAME,
+        ...(includeReferer ? { "HTTP-Referer": OPENROUTER_SITE_URL } : {}),
       },
       body: JSON.stringify({
         model: OPENROUTER_MODEL,
@@ -364,7 +383,13 @@ serve(async (req) => {
       });
 
       if (response.status === 429) {
-        return jsonResponse({ error: "Rate limit exceeded, please try again later." }, 429);
+        return jsonResponse(
+          {
+            error: "AI provider is currently rate limited. Please retry shortly.",
+            code: "provider_rate_limited",
+          },
+          429,
+        );
       }
       if (response.status === 402) {
         return jsonResponse({ error: "Insufficient OpenRouter credits for selected model." }, 402);

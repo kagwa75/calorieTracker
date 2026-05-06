@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const navItems = [
-  { to: "/", icon: Home, label: "Home" },
+  { to: "/dashboard", icon: Home, label: "Home" },
   { to: "/add-meal", icon: Plus, label: "Add" },
   { to: "/history", icon: CalendarDays, label: "History" },
   { to: "/profile", icon: User, label: "Profile" },

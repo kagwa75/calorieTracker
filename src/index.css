@@ -146,3 +146,92 @@
     font-family: 'Space Grotesk', sans-serif;
   }
 }
+
+@layer components {
+  .article-content {
+    @apply text-base leading-7 text-muted-foreground;
+  }
+
+  .article-content > div {
+    @apply space-y-6;
+  }
+
+  .article-content h2 {
+    @apply pt-4 text-2xl font-semibold leading-tight text-foreground;
+  }
+
+  .article-content h3 {
+    @apply pt-2 text-xl font-semibold leading-tight text-foreground;
+  }
+
+  .article-content h4 {
+    @apply mb-2 font-semibold text-foreground;
+  }
+
+  .article-content p {
+    @apply leading-7;
+  }
+
+  .article-content a {
+    @apply font-medium text-primary underline-offset-4 hover:underline;
+  }
+
+  .article-content strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .article-content .article-list {
+    @apply list-disc space-y-2 pl-6;
+  }
+
+  .article-content .callout,
+  .article-content .info-box {
+    @apply rounded-md border bg-card p-5 text-sm leading-6 shadow-sm;
+  }
+
+  .article-content .callout {
+    @apply border-primary/30 bg-primary/10;
+  }
+
+  .article-content .callout.amber {
+    @apply border-orange-300 bg-orange-50 text-orange-950 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-100;
+  }
+
+  .article-content .stat-row {
+    @apply grid gap-3 sm:grid-cols-3;
+  }
+
+  .article-content .stat-box {
+    @apply rounded-md border bg-card p-4 text-center shadow-sm;
+  }
+
+  .article-content .stat-box .number {
+    @apply text-3xl font-bold leading-tight text-primary;
+  }
+
+  .article-content .stat-box .label {
+    @apply mt-1 text-xs leading-5 text-muted-foreground;
+  }
+
+  .article-content .food-table {
+    @apply block w-full overflow-x-auto rounded-md border bg-card text-sm;
+    border-collapse: collapse;
+  }
+
+  .article-content .food-table thead {
+    @apply bg-muted/70 text-foreground;
+  }
+
+  .article-content .food-table th,
+  .article-content .food-table td {
+    @apply border-b px-4 py-3 text-left align-top;
+  }
+
+  .article-content .food-table tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .article-content .food-table .highlight {
+    @apply font-semibold text-primary;
+  }
+}

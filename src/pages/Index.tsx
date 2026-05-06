@@ -6,7 +6,9 @@ import { CalorieProgress } from "@/components/dashboard/CalorieProgress";
 import { MacroSummary } from "@/components/dashboard/MacroSummary";
 import { MealCard } from "@/components/dashboard/MealCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CalendarCheck2, Flame } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, BookOpen, CalendarCheck2, Flame } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
 
@@ -68,6 +70,28 @@ export default function Index() {
               </p>
             </div>
             <MacroSummary protein={totalProtein} carbs={totalCarbs} fat={totalFat} />
+
+            <section className="rounded-md border bg-card p-4 shadow-sm">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/15">
+                  <BookOpen className="h-5 w-5 text-primary" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div>
+                    <h2 className="text-lg font-semibold">Learn more about calorie tracking</h2>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                      Understand how to estimate your daily calorie needs and adjust your target over time.
+                    </p>
+                  </div>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/how-many-calories-do-i-need.html">
+                      Read the guide
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </section>
 
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">Today's Meals</h2>

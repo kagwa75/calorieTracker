@@ -58,7 +58,7 @@ export default function AddMeal() {
         throw new Error("Session expired. Please sign in again.");
       }
 
-      const { preview, base64, mimeType } = await compressImage(file);
+      const { preview, base64, mimeType } = await compressImage(file, { quality: 0.55, maxDimension: 1024 });
       setPhotoPreview(preview);
 
       const { data, error } = await supabase.functions.invoke("analyze-food", {
@@ -74,12 +74,15 @@ export default function AddMeal() {
 
       if (error) {
         let backendMessage = "";
+        let backendCode = "";
+        const status = (error as { context?: { status?: number } }).context?.status;
         if ((error as { context?: Response }).context) {
           try {
             const clone = (error as { context?: Response }).context?.clone();
             if (clone) {
               const json = await clone.json();
               if (typeof json?.error === "string") backendMessage = json.error;
+              if (typeof json?.code === "string") backendCode = json.code;
               else if (typeof json?.message === "string") backendMessage = json.message;
             }
           } catch {
@@ -94,14 +97,21 @@ export default function AddMeal() {
         }
 
         const message = backendMessage || error.message || "Request failed";
-        const isRateLimit =
-          message.includes("429") ||
-          message.toLowerCase().includes("rate limit") ||
-          (error as { context?: { status?: number } }).context?.status === 429;
-        if (isRateLimit) {
-          throw new Error("Rate limit reached. Wait a minute, then try a smaller image.");
+        const lower = message.toLowerCase();
+
+        if (status === 429 && backendCode === "app_rate_limited") {
+          throw new Error("Too many analysis attempts. Wait about 60 seconds, then retry.");
         }
-        throw error;
+        if (status === 429 && backendCode === "provider_rate_limited") {
+          throw new Error("AI provider is busy right now. Please retry in a minute.");
+        }
+        if (status === 429 || lower.includes("rate limit") || message.includes("429")) {
+          throw new Error("Rate limit reached. Wait a minute, then retry.");
+        }
+        if (status === 413) {
+          throw new Error("Image is too large. Use a smaller/cropped image and retry.");
+        }
+        throw new Error(message);
       }
 
       if (data?.items?.length) {
@@ -163,7 +173,7 @@ export default function AddMeal() {
         date: format(new Date(), "yyyy-MM-dd"),
       });
       toast({ title: "Meal saved!" });
-      navigate("/");
+      navigate("/dashboard");
     } catch (err: any) {
       toast({ title: "Error saving meal", description: err.message, variant: "destructive" });
     }

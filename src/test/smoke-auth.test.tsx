@@ -53,6 +53,6 @@ describe("smoke: auth flow", () => {
     await waitFor(() => {
       expect(signInMock).toHaveBeenCalledWith("demo@example.com", "password123");
     });
-    expect(navigateMock).toHaveBeenCalledWith("/");
+    expect(navigateMock).toHaveBeenCalledWith("/dashboard");
   });
 });
